@@ -179,7 +179,8 @@
           ],
           media: {type: "video", src: "assets/web_vega.mp4"},
           highlight: true,
-          highlightOnly: true
+          highlightOnly: true,
+          pinned: true
         },
         {
           title: "AutoCompass: Accurate Visual Localization on Public Maps by Learning from Weak Labels",
@@ -738,8 +739,11 @@
         }
       ];
 
-      function renderCard(paper) {
+      function renderCard(paper, pinned = false) {
         let header = paper.title;
+        if (pinned) {
+          header += `<span class="badge bg-secondary mx-1"><i class="fa-solid fa-thumbtack"></i> pinned</span>`;
+        }
         if (paper.venue) {
           header += `<span class="badge bg-secondary mx-1">${paper.venue}</span>`;
         }
@@ -763,7 +767,8 @@
           }
         }
 
-        return `<div class="card text-white bg-dark mb-4 border-3">
+        const pinnedStyle = pinned ? ' style="border-color: #0dcaf0;"' : "";
+        return `<div class="card text-white bg-dark mb-4 border-3"${pinnedStyle}>
                 <div class="card-header">${header}</div>
                 <div class="card-body">
                   <p class="card-subtitle text-muted">${renderAuthors(paper.authors)}</p>
@@ -778,8 +783,20 @@
         const highlightsPane = document.getElementById("highlights-tab-pane");
         const allPane = document.getElementById("all-tab-pane");
 
-        highlightsPane.innerHTML = papers.filter(p => p.highlight).map(renderCard).join("\n\n              ");
-        allPane.innerHTML = papers.filter(p => !p.highlightOnly).map(renderCard).join("\n\n              ");
+        // Only one entry can be pinned. It goes to the top of the highlights.
+        const pinnedPapers = papers.filter(p => p.pinned);
+        if (pinnedPapers.length > 1) {
+          console.warn(`Only one entry can be pinned; ignoring all but "${pinnedPapers[0].title}".`);
+        }
+        const pinnedPaper = pinnedPapers[0];
+
+        const highlightCards = papers.filter(p => p.highlight && p !== pinnedPaper).map(p => renderCard(p));
+        if (pinnedPaper) {
+          highlightCards.unshift(renderCard(pinnedPaper, true));
+        }
+
+        highlightsPane.innerHTML = highlightCards.join("\n\n              ");
+        allPane.innerHTML = papers.filter(p => !p.highlightOnly).map(p => renderCard(p)).join("\n\n              ");
       }
 
       renderPapers();
