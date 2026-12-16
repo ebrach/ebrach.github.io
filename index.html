@@ -29,7 +29,8 @@
           <h1 class="mt-3">Eric Brachmann</h1>
           <p class="mt-1">
             I am a senior staff scientist at <a href="https://www.nianticspatial.com/" target="_blank">Niantic Spatial</a>,
-            working on the <a href="https://www.nianticspatial.com/products/visual-positioning-system" target="_blank">Visual Positioning System</a> (VPS).
+            leading the research on visual localization.
+            In particular, I contribute to the <a href="https://www.nianticspatial.com/products/localize" target="_blank">localization capabilities</a> of the <a href="https://www.nianticspatial.com/en/blog/vega" target="_blank">Vega</a> foundation model.
             I work at the intersection of machine learning and computer vision, 3D vision in particular. My research revolves around
             topics such as visual relocalisation, pose estimation, end-to-end learning, robust parameter estimation and feature
             matching.
@@ -153,8 +154,8 @@
 
       function renderAuthors(names) {
         return names.map(name => {
-          if (name === "Eric Brachmann") {
-            return '<span class="author-highlight">Eric Brachmann</span>';
+          if (name === "Eric Brachmann" || name === "Niantic Spatial Team") {
+            return `<span class="author-highlight">${name}</span>`;
           }
           const url = coauthors[name];
           if (url) {
@@ -165,6 +166,21 @@
       }
 
       const papers = [
+        {
+          title: "Vega - A Foundation Model for Spatial AI",
+          venue: null,
+          awards: [],
+          authors: ["Niantic Spatial Team"],
+          tldr: "neural maps in seconds, unprecedented robustness in visual localization, SOTA in map-free relocalization, mapping large areas from thousands of images, also: reconstruction, splatting, and semantic analysis.",
+          links: [
+            {icon: "fa-solid fa-bullhorn", label: "model announcement", url: "https://www.nianticspatial.com/en/blog/vega"},
+            {icon: "fa-solid fa-newspaper", label: "blog on localization", url: "https://www.nianticspatial.com/blog/vega-localization"},
+            {icon: "fa-brands fa-youtube", label: "video", url: "https://www.youtube.com/watch?v=tAeV4whj5io"}
+          ],
+          media: {type: "video", src: "assets/web_vega.mp4"},
+          highlight: true,
+          highlightOnly: true
+        },
         {
           title: "AutoCompass: Accurate Visual Localization on Public Maps by Learning from Weak Labels",
           venue: "ECCV 2026",
@@ -763,7 +779,7 @@
         const allPane = document.getElementById("all-tab-pane");
 
         highlightsPane.innerHTML = papers.filter(p => p.highlight).map(renderCard).join("\n\n              ");
-        allPane.innerHTML = papers.map(renderCard).join("\n\n              ");
+        allPane.innerHTML = papers.filter(p => !p.highlightOnly).map(renderCard).join("\n\n              ");
       }
 
       renderPapers();
